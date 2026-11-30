@@ -17,6 +17,7 @@ import {
 import { OPTION_THEMES, OptionShapeIcon } from '@/components/common/OptionShape';
 import { Logo } from '@/components/common/Logo';
 import { SoundToggle } from '@/components/common/SoundToggle';
+import { TeacherAuthGuard } from '@/components/common/TeacherAuthGuard';
 import {
   Plus,
   Trash2,
@@ -41,7 +42,7 @@ import {
 } from 'lucide-react';
 import { sounds } from '@/lib/sounds';
 
-export default function TeacherDashboardPage() {
+function TeacherDashboardContent() {
   const router = useRouter();
 
   // 대시보드 뷰 모드: 'hub' (간단 선택 허브) vs 'editor' (편집 스튜디오)
@@ -965,5 +966,13 @@ export default function TeacherDashboardPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function TeacherDashboardPage() {
+  return (
+    <TeacherAuthGuard>
+      <TeacherDashboardContent />
+    </TeacherAuthGuard>
   );
 }

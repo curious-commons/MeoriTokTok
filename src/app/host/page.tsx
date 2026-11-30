@@ -12,10 +12,11 @@ import { HostTimeUp } from '@/components/host/HostTimeUp';
 import { HostRoundResult } from '@/components/host/HostRoundResult';
 import { HostGameOver } from '@/components/host/HostGameOver';
 import { SoundToggle } from '@/components/common/SoundToggle';
+import { TeacherAuthGuard } from '@/components/common/TeacherAuthGuard';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { getActiveQuiz, setActiveQuiz } from '@/lib/quizStorage';
 
-export default function HostPage() {
+function HostContent() {
   const router = useRouter();
   const socketRef = useRef(getSocket());
   const [room, setRoom] = useState<GameRoom | null>(null);
@@ -376,6 +377,14 @@ export default function HostPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function HostPage() {
+  return (
+    <TeacherAuthGuard>
+      <HostContent />
+    </TeacherAuthGuard>
   );
 }
 
