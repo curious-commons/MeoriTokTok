@@ -35,3 +35,6 @@ next-env.d.ts
 
 # scratch
 /scratch
+
+# generated version file
+/public/version.json
