@@ -30,6 +30,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
   const [showQrModal, setShowQrModal] = useState(false);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [joinUrl, setJoinUrl] = useState('');
+  const [entryUrl, setEntryUrl] = useState('');
 
   const players = Object.values(room.players);
   const canStart = players.length > 0;
@@ -38,6 +39,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
     if (typeof window !== 'undefined') {
       const origin = window.location.origin;
       const basePath = window.location.pathname.replace(/\/host\/?$/, '');
+      setEntryUrl(`${origin}${basePath}/`);
       setJoinUrl(`${origin}${basePath}/?pin=${room.pin}`);
     }
   }, [room.pin]);
@@ -86,7 +88,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
       </div>
 
       {/* ★ 현재 선택된 카테고리 & 퀴즈 세트 안내 알림 바 ★ */}
-      <div className="w-full max-w-3xl my-2 bg-gradient-to-r from-amber-50 via-indigo-50 to-emerald-50 rounded-2xl p-3 border-2 border-indigo-200 shadow-sm flex items-center justify-between">
+      <div className="w-full max-w-5xl my-2 bg-gradient-to-r from-amber-50 via-indigo-50 to-emerald-50 rounded-2xl p-3 border-2 border-indigo-200 shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="p-2 bg-indigo-600 text-white rounded-xl shadow-sm">
             <FolderCheck className="w-5 h-5" />
@@ -115,60 +117,77 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
       </div>
 
       {/* 중앙 PIN & QR 카드 그리드 */}
-      <div className="my-4 w-full max-w-3xl grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-        {/* PIN 번호 카드 (2칸) */}
-        <div className="md:col-span-2 bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-6 flex flex-col justify-between">
+      <div className="my-4 w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+        {/* PIN 번호 & 접속 주소 카드 (7칸) */}
+        <div className="md:col-span-7 bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-6 md:p-8 flex flex-col justify-between gap-4">
           <div>
-            <span className="text-slate-500 font-bold text-sm">게임 참가 PIN 번호</span>
-            <div className="flex items-center gap-3 my-2">
-              <span className="text-5xl md:text-6xl font-black tracking-widest text-indigo-900 font-mono select-all">
+            <span className="text-slate-500 font-extrabold text-sm md:text-base">
+              게임 참가 PIN 번호
+            </span>
+            <div className="flex items-center gap-4 my-2">
+              <span className="text-6xl sm:text-7xl md:text-8xl font-black tracking-widest text-indigo-900 font-mono select-all leading-none">
                 {room.pin}
               </span>
               <button
                 onClick={copyPin}
                 title="PIN 번호 복사"
-                className="p-3 bg-slate-100 hover:bg-slate-200 rounded-2xl transition active:scale-95 text-slate-600"
+                className="p-3.5 bg-slate-100 hover:bg-slate-200 rounded-2xl transition active:scale-95 text-slate-600 shrink-0"
               >
-                {copied ? <Check className="w-5 h-5 text-emerald-600" /> : <Copy className="w-5 h-5" />}
+                {copied ? <Check className="w-6 h-6 text-emerald-600" /> : <Copy className="w-6 h-6" />}
               </button>
             </div>
           </div>
-          <p className="text-xs font-semibold text-slate-500 bg-amber-50 rounded-xl py-2 px-3 border border-amber-200">
-            💡 학생들은 모니터 화면을 보면서 스마트폰에서는 4색 블록을 터치합니다!
-          </p>
+
+          {/* 퀴즈 참가 주소 크게 표시 */}
+          <div className="bg-indigo-50 rounded-2xl p-4 border-2 border-indigo-200 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs md:text-sm font-extrabold text-indigo-600">
+                🌐 퀴즈 참가 주소 (브라우저에 직접 입력)
+              </span>
+              <button
+                onClick={copyLink}
+                className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition"
+              >
+                {copied ? '복사됨!' : '초대 링크 복사'}
+              </button>
+            </div>
+            <p className="text-base sm:text-xl md:text-2xl font-black text-indigo-950 font-mono break-all select-all leading-snug">
+              {entryUrl}
+            </p>
+          </div>
         </div>
 
-        {/* QR 코드 카드 (1칸) */}
-        <div className="bg-white rounded-3xl shadow-xl border-4 border-indigo-300 p-5 flex flex-col items-center justify-center text-center relative group">
-          <div className="flex items-center gap-1.5 text-indigo-700 font-extrabold text-xs mb-2">
-            <QrCode className="w-4 h-4" />
+        {/* QR 코드 카드 (5칸) */}
+        <div className="md:col-span-5 bg-white rounded-3xl shadow-xl border-4 border-indigo-300 p-6 flex flex-col items-center justify-center text-center relative group">
+          <div className="flex items-center gap-2 text-indigo-700 font-black text-sm md:text-base mb-3">
+            <QrCode className="w-5 h-5" />
             <span>QR 코드로 즉시 입장</span>
           </div>
 
           <div
             onClick={() => setShowQrModal(true)}
-            className="cursor-pointer bg-slate-50 p-3 rounded-2xl border-2 border-indigo-100 hover:border-indigo-400 transition shadow-sm relative group"
+            className="cursor-pointer bg-slate-50 p-4 rounded-3xl border-2 border-indigo-100 hover:border-indigo-400 transition shadow-sm relative group"
             title="클릭하여 QR 코드 크게 보기"
           >
             {joinUrl && (
               <QRCodeSVG
                 value={joinUrl}
-                size={110}
+                size={190}
                 level="M"
                 includeMargin={false}
               />
             )}
-            <div className="absolute inset-0 bg-indigo-950/20 rounded-xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-              <Maximize2 className="w-6 h-6 text-white drop-shadow" />
+            <div className="absolute inset-0 bg-indigo-950/20 rounded-2xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+              <Maximize2 className="w-8 h-8 text-white drop-shadow" />
             </div>
           </div>
 
           <button
             onClick={() => setShowQrModal(true)}
-            className="mt-2 text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1"
+            className="mt-3 text-sm font-extrabold text-indigo-600 hover:underline flex items-center gap-1.5"
           >
-            <Maximize2 className="w-3 h-3" />
-            <span>크게 보기</span>
+            <Maximize2 className="w-4 h-4" />
+            <span>더 크게 보기</span>
           </button>
         </div>
       </div>
@@ -240,7 +259,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
           onClick={() => setShowQrModal(false)}
         >
           <div
-            className="bg-white rounded-3xl p-8 max-w-md w-full text-center relative shadow-2xl border-4 border-indigo-400"
+            className="bg-white rounded-3xl p-8 max-w-xl w-full text-center relative shadow-2xl border-4 border-indigo-400"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -250,29 +269,36 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
               <X className="w-6 h-6" />
             </button>
 
-            <h3 className="text-2xl font-black text-slate-800 mb-1">
+            <h3 className="text-2xl md:text-3xl font-black text-slate-800 mb-1">
               카메라로 찍어서 바로 입장! 📱
             </h3>
-            <p className="text-slate-500 text-xs font-bold mb-6">
-              휴대폰 기본 카메라 앱으로 비추면 링크가 열려요!
+            <p className="text-slate-500 text-sm font-bold mb-5">
+              휴대폰 기본 카메라 앱으로 비추면 바로 연결돼요!
             </p>
 
-            <div className="bg-slate-50 p-6 rounded-3xl border-4 border-indigo-100 inline-block shadow-inner mb-6">
+            <div className="bg-slate-50 p-6 rounded-3xl border-4 border-indigo-100 inline-block shadow-inner mb-5">
               {joinUrl && (
                 <QRCodeSVG
                   value={joinUrl}
-                  size={260}
+                  size={320}
                   level="Q"
                   includeMargin={true}
                 />
               )}
             </div>
 
-            <div className="bg-indigo-50 rounded-2xl p-3 border border-indigo-200 flex items-center justify-between text-indigo-900">
-              <span className="text-xs font-mono font-bold truncate max-w-[200px]">{joinUrl}</span>
+            <div className="mb-4">
+              <span className="text-xs font-extrabold text-slate-500 block mb-1">게임 참가 PIN</span>
+              <span className="text-5xl font-black tracking-widest text-indigo-900 font-mono">
+                {room.pin}
+              </span>
+            </div>
+
+            <div className="bg-indigo-50 rounded-2xl p-3.5 border border-indigo-200 flex items-center justify-between gap-2 text-indigo-900">
+              <span className="text-sm md:text-base font-mono font-black break-all text-left">{entryUrl}</span>
               <button
                 onClick={copyLink}
-                className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition"
+                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shrink-0"
               >
                 {copied ? '복사됨!' : '링크 복사'}
               </button>
