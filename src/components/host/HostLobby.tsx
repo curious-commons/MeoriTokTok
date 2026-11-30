@@ -37,7 +37,8 @@ export const HostLobby: React.FC<HostLobbyProps> = ({ room, onStartGame, onChang
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const origin = window.location.origin;
-      setJoinUrl(`${origin}/?pin=${room.pin}`);
+      const basePath = window.location.pathname.replace(/\/host\/?$/, '');
+      setJoinUrl(`${origin}${basePath}/?pin=${room.pin}`);
     }
   }, [room.pin]);
 
