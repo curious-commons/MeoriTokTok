@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { getSocket } from '@/lib/socketClient';
+import { getSocket, resetSocket } from '@/lib/socketClient';
+import { saveFirebaseConfig } from '@/lib/firebaseConfig';
 import { GameRoom, GameStatus, QuizQuestion } from '@/types/quiz';
 import { HostLobby } from '@/components/host/HostLobby';
 import { HostGetReady } from '@/components/host/HostGetReady';
@@ -34,6 +35,10 @@ export default function HostPage() {
   }>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [needsFirebaseSetup, setNeedsFirebaseSetup] = useState(false);
+  const [fbDbUrl, setFbDbUrl] = useState('');
+  const [fbApiKey, setFbApiKey] = useState('');
+  const [fbProjectId, setFbProjectId] = useState('');
   const isCreatingRef = useRef(false);
 
   // 방 생성 함수
@@ -42,6 +47,7 @@ export default function HostPage() {
     isCreatingRef.current = true;
     setIsLoading(true);
     setErrorMsg(null);
+    setNeedsFirebaseSetup(false);
 
     const socket = socketRef.current;
 
@@ -61,6 +67,10 @@ export default function HostPage() {
             console.log('Room created with PIN:', res.pin, 'Quiz:', res.room.quizTitle);
             setRoom(res.room);
             setErrorMsg(null);
+          } else if (res.error === 'FIREBASE_NOT_CONFIGURED') {
+            setNeedsFirebaseSetup(true);
+            setErrorMsg('Firebase 실시간 데이터베이스 설정이 필요합니다.');
+            isCreatingRef.current = false;
           } else {
             setErrorMsg(res.error || '방을 생성할 수 없습니다.');
             isCreatingRef.current = false;
@@ -173,6 +183,92 @@ export default function HostPage() {
     }
     window.location.reload();
   };
+
+  const handleSaveFirebaseSetup = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fbDbUrl.trim()) return;
+    saveFirebaseConfig({
+      databaseURL: fbDbUrl.trim(),
+      apiKey: fbApiKey.trim() || 'demo-key',
+      projectId: fbProjectId.trim() || 'meori-toktok',
+    });
+    resetSocket();
+    socketRef.current = getSocket();
+    window.location.reload();
+  };
+
+  if (needsFirebaseSetup) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
+        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-amber-300 max-w-lg w-full animate-pop">
+          <p className="text-4xl mb-2 text-center">🔥</p>
+          <h2 className="text-2xl font-black text-slate-800 mb-2 text-center">
+            Firebase 서버리스 연동 필요
+          </h2>
+          <p className="text-slate-600 font-medium text-sm mb-5 text-center leading-relaxed">
+            GitHub Pages에서 실시간 퀴즈를 진행하려면 무료 <strong>Firebase Realtime Database</strong> 주소가 필요합니다.
+            <br />
+            <span className="text-xs text-slate-500">
+              (학생 기기에서도 자동 접속되게 하려면 GitHub 저장소 Variables에 등록해주세요)
+            </span>
+          </p>
+          <form onSubmit={handleSaveFirebaseSetup} className="space-y-3 text-left">
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Database URL (필수)
+              </label>
+              <input
+                type="url"
+                required
+                value={fbDbUrl}
+                onChange={(e) => setFbDbUrl(e.target.value)}
+                placeholder="https://your-project-default-rtdb.firebaseio.com"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  Project ID (선택)
+                </label>
+                <input
+                  type="text"
+                  value={fbProjectId}
+                  onChange={(e) => setFbProjectId(e.target.value)}
+                  placeholder="your-project-id"
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  API Key (선택)
+                </label>
+                <input
+                  type="text"
+                  value={fbApiKey}
+                  onChange={(e) => setFbApiKey(e.target.value)}
+                  placeholder="AIzaSy..."
+                  className="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-base transition btn-3d shadow-indigo-100 mt-2"
+            >
+              저장하고 방 만들기
+            </button>
+          </form>
+          <button
+            onClick={() => router.push('/')}
+            className="w-full mt-3 py-2.5 text-slate-500 hover:text-slate-800 text-xs font-bold transition"
+          >
+            홈으로 돌아가기
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (errorMsg) {
     return (
